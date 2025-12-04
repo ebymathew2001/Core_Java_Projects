@@ -1,39 +1,37 @@
+import java.util.ArrayList;
+
 public class Bank implements BankOperations {
 
-    private Customer[] customers;
-    private int count; // number of customers currently stored
+    private ArrayList<Customer> customers;
+
 
     public Bank() {
-        customers = new Customer[5]; // max 5 customers
-        count = 0;
+        customers = new ArrayList<>(); // max 5 customers
     }
 
     @Override
     public void addCustomer(Customer customer) throws ExceedLimitException {
-        if (count >= 5) {
-            throw new ExceedLimitException("Customer limit reached! Maximum 5 allowed.");
-        }
-        customers[count] = customer;
-        count++;
+        if (customers.size() >=5) throw new ExceedLimitException("Max 5 customers allowed");
+        customers.add(customer);
         System.out.println("Customer added successfully!");
     }
 
     @Override
     public void showAllCustomers() {
-        if(count == 0) {
+        if(customers.isEmpty()) {
             System.out.println("No customers to display.");
             return;
         }
-        for (int i = 0; i < count; i++) {
-            System.out.println(customers[i]);
+
+        for(Customer c : customers) {
+            System.out.println(c);
         }
     }
 
+
     private int findCustomerIndex(int id) throws CustomerNotFoundException {
-        for (int i = 0; i < count; i++) {
-            if (customers[i].getCustomerId() == id) {
-                return i;
-            }
+        for(int i = 0; i < customers.size(); i++) {
+            if(customers.get(i).getCustomerId() == id) return i;
         }
         throw new CustomerNotFoundException("Customer not found!");
     }
@@ -45,7 +43,7 @@ public class Bank implements BankOperations {
         if (amount > 100000) { // example overflow limit
             throw new ExceedLimitException("Deposit exceeds maximum allowed limit!");
         }
-        customers[index].setAccountBalance(customers[index].getAccountBalance() + amount);
+        customers.get(index).setAccountBalance(customers.get(index).getAccountBalance() + amount);
         System.out.println("Amount deposited successfully!");
     }
 
@@ -53,21 +51,17 @@ public class Bank implements BankOperations {
     public void withdraw(int customerId, double amount)
             throws CustomerNotFoundException, InsufficientBalanceException {
         int index = findCustomerIndex(customerId);
-        if (amount > customers[index].getAccountBalance()) {
+        if (amount > customers.get(index).getAccountBalance()) {
             throw new InsufficientBalanceException("Insufficient balance!");
         }
-        customers[index].setAccountBalance(customers[index].getAccountBalance() - amount);
+        customers.get(index).setAccountBalance(customers.get(index).getAccountBalance() - amount);
         System.out.println("Amount withdrawn successfully!");
     }
 
     @Override
     public void deleteCustomer(int customerId) throws CustomerNotFoundException {
         int index = findCustomerIndex(customerId);
-        for (int i = index; i < count - 1; i++) {
-            customers[i] = customers[i + 1];
-        }
-        customers[count - 1] = null;
-        count--;
+        customers.remove(index);
         System.out.println("Customer deleted successfully!");
     }
 }
